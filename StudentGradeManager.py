@@ -1,5 +1,3 @@
-import csv
-
 def get_StudentGrade(mark: float) -> str:
     """Return the letter grade for a valid mark between 0 and 100."""
     if mark >= 90:
