@@ -1,3 +1,5 @@
+import csv
+
 def get_StudentGrade(mark: float) -> str:
     """Return the letter grade for a valid mark between 0 and 100."""
     if mark >= 90:
@@ -100,23 +102,61 @@ def show_results(students: list[dict]) -> None:
     print()
     print(f"Average: {avg_mark:.1f}")
     print(f"Highest: {format_number(high_mark)} Lowest: {format_number(low_mark)}\n")
+    
+def export_to_notepad(students: list[dict], filename: str = "grades.txt") -> None:
+    """Save the formatted grade table and summary stats to a text file."""
+    if not students:
+        print("\nNo students to export. Add students first.\n")
+        return
 
+    rows = []
+    marks = []
+    for entry in students:
+        mark = entry["mark"]
+        rows.append((entry["roll"], entry["name"], format_number(mark), get_StudentGrade(mark)))
+        marks.append(mark)
 
+    roll_w = max(len("Roll No"), *(len(r[0]) for r in rows))
+    name_w = max(len("Name"), *(len(r[1]) for r in rows))
+    mark_w = max(len("Mark"), *(len(r[2]) for r in rows))
+    grade_w = max(len("Grade"), *(len(r[3]) for r in rows))
+
+    lines = [
+        f"{'Roll No':<{roll_w}}  {'Name':<{name_w}}  {'Mark':>{mark_w}}  {'Grade':^{grade_w}}",
+        "-" * (roll_w + name_w + mark_w + grade_w + 6),
+    ]
+    for roll, name, mark_str, grade in rows:
+        lines.append(f"{roll:<{roll_w}}  {name:<{name_w}}  {mark_str:>{mark_w}}  {grade:^{grade_w}}")
+
+    lines.extend([
+        "",
+        f"Average: {sum(marks) / len(marks):.1f}",
+        f"Highest: {format_number(max(marks))} Lowest: {format_number(min(marks))}",
+    ])
+
+    with open(filename, "w", encoding="utf-8") as file:
+        file.write("\n".join(lines) + "\n")
+
+    print(f"Saved Notepad file: {filename}")
+    
+    
 def main() -> None:
     """Run the interactive Student Grade Manager menu."""
     students: list[dict] = []
 
     while True:
-        choice = input("Menu [add / show / quit]: ").strip().lower()
+        choice = input("Menu [add / show / export / quit]: ").strip().lower()
         if choice in ("add", "a"):
             add_StudentDetails(students)
         elif choice in ("show", "s"):
             show_results(students)
+        elif choice in ("export", "e"):
+            export_to_notepad(students)     # saves grades.txt for Notepad
         elif choice in ("quit", "q", "exit"):
             print("Goodbye!")
             break
         else:
-            print("Invalid option. Please enter 'add', 'show', or 'quit'.")
+            print("Invalid option. Please enter 'add', 'show', 'export', or 'quit'.")
 
 
 if __name__ == "__main__":
