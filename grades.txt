@@ -1,0 +1,7 @@
+Roll No  Name   Mark  Grade
+---------------------------
+125      manju    15    E  
+524      akil    100    A  
+
+Average: 57.5
+Highest: 100 Lowest: 15
