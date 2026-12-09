@@ -1,3 +1,5 @@
+import csv
+
 def get_StudentGrade(mark: float) -> str:
     """Return the letter grade for a valid mark between 0 and 100."""
     if mark >= 90:
@@ -137,6 +139,34 @@ def export_to_notepad(students: list[dict], filename: str = "grades.txt") -> Non
 
     print(f"Saved Notepad file: {filename}")
     
+def export_to_excel_csv(students: list[dict], filename: str = "grades.csv") -> None:
+    """Save student records and summary stats to a CSV file for Excel."""
+    if not students:
+        print("\nNo students to export. Add students first.\n")
+        return
+
+    marks = [entry["mark"] for entry in students]
+
+    with open(filename, "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(["Roll No", "Name", "Mark", "Grade"])
+
+        for entry in students:
+            mark = entry["mark"]
+            writer.writerow([
+                entry["roll"],
+                entry["name"],
+                format_number(mark),
+                get_StudentGrade(mark),
+            ])
+
+        writer.writerow([])
+        writer.writerow(["Average", f"{sum(marks) / len(marks):.1f}"])
+        writer.writerow(["Highest", format_number(max(marks))])
+        writer.writerow(["Lowest", format_number(min(marks))])
+
+    print(f"Saved Excel-compatible file: {filename}")
+    
     
 def main() -> None:
     """Run the interactive Student Grade Manager menu."""
@@ -150,6 +180,7 @@ def main() -> None:
             show_results(students)
         elif choice in ("export", "e"):
             export_to_notepad(students)     # saves grades.txt for Notepad
+            export_to_excel_csv(students)   # saves grades.csv for Excel
         elif choice in ("quit", "q", "exit"):
             print("Goodbye!")
             break
